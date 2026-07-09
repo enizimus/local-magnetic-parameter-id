@@ -40,24 +40,23 @@ function inspectorConfig(kind, idx) {
       title: "Bₒ — Hall-sensor signal",
       desc: "Flux density measured in the air region above the sample by the Hall-sensor array, over one excitation period.",
       file: "Bodata.csv",
-      xCol: "t",
+      xCol: "x",
       yCol: "B_o",
-      xLabel: "excitation phase   [rad]",
-      yLabel: "Bₒ   [T]",
-      showDots: false,
+      xLabel: "x [m]",
+      yLabel: "Bₒ [T]",
+      showDots: true,
     };
   }
   // bihi
   return {
     badge: "Inside sample",
-    title: "Bᵢ , Hᵢ — internal hysteresis loop",
-    desc: "Reconstructed internal field Hᵢ and flux density Bᵢ traced over one excitation period, forming the measured hysteresis loop.",
+    title: "Bᵢ , Hᵢ — internal profiles vs. position",
+    desc: "Reconstructed internal flux density Bᵢ and field Hᵢ as functions of position x from the cutting edge. Near the edge (small x) the degraded material carries less flux and needs a stronger field; both relax to their bulk values further in.",
     file: "BiHidata.csv",
-    xCol: "H_i",
-    yCol: "B_i",
-    xLabel: "Hᵢ   [A/m]",
-    yLabel: "Bᵢ   [T]",
-    showDots: false,
+    dual: [
+      { xCol: "x", yCol: "B_i", xLabel: "x   [m]", yLabel: "Bᵢ   [T]", showDots: false },
+      { xCol: "x", yCol: "H_i", xLabel: "x   [m]", yLabel: "Hᵢ   [A/m]", showDots: false },
+    ],
   };
 }
 
@@ -107,8 +106,12 @@ export function renderFEMView(container) {
     loadCSV(cfg.file)
       .then((parsed) => {
         if (token !== requestToken) return; // superseded by a newer hover
-        const pts = xyFrom(parsed, cfg.xCol, cfg.yCol);
-        drawChart(inspectorBody, cfg, pts);
+        if (cfg.dual) {
+          drawDualChart(inspectorBody, cfg, parsed);
+        } else {
+          const pts = xyFrom(parsed, cfg.xCol, cfg.yCol);
+          drawChart(inspectorBody, cfg, pts);
+        }
       })
       .catch((err) => {
         if (token !== requestToken) return;
@@ -166,6 +169,23 @@ function drawChart(body, cfg, points) {
   body.appendChild(holder);
 }
 
+// Two charts stacked one above the other (used for the Bᵢ,Hᵢ position profiles).
+function drawDualChart(body, cfg, parsed) {
+  body.innerHTML = chartHeader(cfg);
+  cfg.dual.forEach((sub) => {
+    const holder = document.createElement("div");
+    holder.className = "chart-holder chart-stacked";
+    holder.appendChild(
+      renderLineChart(xyFrom(parsed, sub.xCol, sub.yCol), {
+        xLabel: sub.xLabel,
+        yLabel: sub.yLabel,
+        showDots: sub.showDots,
+      })
+    );
+    body.appendChild(holder);
+  });
+}
+
 // ---- highlight helpers ---------------------------------------------------
 function setHighlight(fig, targetEl, kind, idx, on) {
   if (targetEl) targetEl.classList.toggle("hovered", on);
@@ -211,8 +231,8 @@ function buildDeviceSchematic() {
   g.appendChild(s("rect", { class: "coil", x: 647, y: 185, width: 46, height: 205, rx: 4 }));
 
   // sample sheets at the bottom (thin bars with a small central gap)
-  g.appendChild(s("rect", { x: 360, y: 596, width: 150, height: 6, fill: "#1c2530" }));
-  g.appendChild(s("rect", { x: 520, y: 596, width: 150, height: 6, fill: "#1c2530" }));
+  g.appendChild(s("rect", { x: 375, y: 596, width: 150, height: 6, fill: "#1c2530" }));
+  g.appendChild(s("rect", { x: 535, y: 596, width: 150, height: 6, fill: "#1c2530" }));
 
   // ---- labels with leader lines ----
   // stacked iron core

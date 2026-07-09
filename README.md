@@ -1,14 +1,11 @@
 # BH-Curve Identification — Interactive Demo
 
 An interactive web app demonstrating the measurement pipeline for cutting-edge
-BH-curve identification of electrical steel. It has five stages shown as tabs at
+BH-curve identification of electrical steel. It has two stages shown as tabs at
 the top of the page:
 
 1. **Cutting Effects** — fully interactive (see below)
 2. **FEM Simulation** — fully interactive (see below)
-3. **Bo to Bi** — blank placeholder (to be filled in later)
-4. **Bi to Hi** — blank placeholder (to be filled in later)
-5. **Parameter Identification** — blank placeholder (to be filled in later)
 
 Click a tab to switch stages.
 
@@ -38,7 +35,8 @@ any of these to plot the associated data in the panel on the right:
   from `BHdata/omega{1..4}.csv`
 - **Bₒ sensor points** (dots in the Hall-sensor array above the sample) →
   external flux waveform from `Bodata.csv`
-- **Bᵢ, Hᵢ points** (dots inside the sample cells) → internal hysteresis loop
+- **Bᵢ, Hᵢ points** (dots inside the sample cells) → two stacked plots of the
+  internal flux density Bᵢ and field Hᵢ versus position x from the cutting edge,
   from `BiHidata.csv`
 
 ## Requirements

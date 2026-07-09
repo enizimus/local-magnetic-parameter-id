@@ -204,6 +204,7 @@ html, body {
 }
 .chart-desc { font-size: 0.86rem; color: var(--muted); margin: 6px 0 10px; }
 .chart-holder { width: 100%; }
+.chart-stacked + .chart-stacked { margin-top: 14px; padding-top: 6px; border-top: 1px solid var(--grid); }
 .chart-svg { width: 100%; height: auto; display: block; }
 
 .axis-line { stroke: var(--ink); stroke-width: 1.4; }
